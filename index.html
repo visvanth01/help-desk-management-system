@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,7 +24,6 @@
       <nav class="nav-menu" aria-label="Main navigation">
         <button class="nav-link active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
         <button class="nav-link" data-view="tickets"><span class="nav-icon">▤</span> All tickets <span class="nav-count" id="navTicketCount">0</span></button>
-        <button class="nav-link" data-view="my-tickets"><span class="nav-icon">◷</span> My tickets</button>
       </nav>
 
       <div class="workspace-label section-label">MANAGE</div>
@@ -39,8 +39,8 @@
           <button class="text-button" id="helpCentreBtn">Visit help centre <span>→</span></button>
         </div>
         <div class="profile-row">
-          <div class="avatar avatar-blue">AR</div>
-          <div class="profile-copy"><strong>Alex Rivera</strong><span>Support admin</span></div>
+          <div class="avatar avatar-blue">VS</div>
+          <div class="profile-copy"><strong>Visvanth Sukumar</strong><span>Support admin</span></div>
           <button class="more-button" title="Profile options">•••</button>
         </div>
       </div>
@@ -57,7 +57,7 @@
             <kbd>⌘ K</kbd>
           </div>
           <button class="icon-button notification-button" id="notificationBtn" aria-label="Notifications">♧<i></i></button>
-          <div class="top-avatar">AR</div>
+          <div class="top-avatar">VS</div>
         </div>
       </header>
 
@@ -65,7 +65,7 @@
         <section class="page-heading">
           <div>
             <div class="eyebrow" id="todayLabel">SUPPORT WORKSPACE</div>
-            <h1 id="pageTitle">Good morning, Alex <span class="wave">✦</span></h1>
+            <h1 id="pageTitle">Good morning, Visvanth <span class="wave">✦</span></h1>
             <p id="pageSubtitle">Here’s what’s happening with your support queue today.</p>
           </div>
           <button class="primary-button" id="newTicketBtn"><span>＋</span> Create ticket</button>
@@ -180,12 +180,12 @@
           <label class="field">Email address <span>*</span><input id="requesterEmail" type="email" required placeholder="name@company.com" /></label>
           <label class="field">Category <span>*</span><select id="ticketCategory" required><option value="">Select category</option><option>Account & Access</option><option>Hardware</option><option>Software</option><option>Network</option><option>Billing</option><option>Other</option></select></label>
           <label class="field">Priority <span>*</span><select id="ticketPriority" required><option>Low</option><option selected>Medium</option><option>High</option></select></label>
-         <label class="field">
-  Assign to
-  <select id="ticketAssignee">
-    <option value="Unassigned">Unassigned</option>
-  </select>
-</label>
+          <label class="field">
+            Assign to
+            <select id="ticketAssignee">
+              <option value="Unassigned">Unassigned</option>
+            </select>
+          </label>
           <label class="field">Status<select id="ticketStatus"><option>Open</option><option>In Progress</option><option>Resolved</option></select></label>
           <label class="field full-field">Description <span>*</span><textarea id="ticketDescription" rows="4" required placeholder="Describe the issue and any steps you've already tried..."></textarea></label>
         </div>
