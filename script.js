@@ -1,4 +1,5 @@
 const STORAGE_KEY = "helpdesk_tickets_v2";
+const CURRENT_AGENT = "Visvanth Sukumar";
 
 let tickets = loadTickets();
 let activeView = "overview";
@@ -10,7 +11,13 @@ function loadTickets() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     const parsed = stored ? JSON.parse(stored) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+
+    // Existing tickets without history remain without invented events.
+    return parsed.map(ticket => ({
+      ...ticket,
+      activity: Array.isArray(ticket.activity) ? ticket.activity : []
+    }));
   } catch {
     return [];
   }
@@ -31,8 +38,12 @@ function escapeHTML(value = "") {
 }
 
 function initials(name = "") {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2)
-    .map(part => part[0]).join("").toUpperCase() || "NA";
+  return name.split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0])
+    .join("")
+    .toUpperCase() || "NA";
 }
 
 function formatDate(timestamp) {
@@ -44,7 +55,10 @@ function formatDate(timestamp) {
 }
 
 function timeAgo(timestamp) {
-  const mins = Math.max(1, Math.floor((Date.now() - timestamp) / 60000));
+  const mins = Math.max(
+    1,
+    Math.floor((Date.now() - timestamp) / 60000)
+  );
 
   if (mins < 60) return `${mins}m ago`;
 
@@ -54,6 +68,68 @@ function timeAgo(timestamp) {
   const days = Math.floor(hours / 24);
   return `${days}d ago`;
 }
+
+/* ACTIVITY TIMELINE FUNCTIONS */
+
+function createActivity(action, details, timestamp = Date.now()) {
+  return {
+    id: `${timestamp}-${Math.random().toString(36).slice(2, 8)}`,
+    action,
+    details,
+    actor: CURRENT_AGENT,
+    timestamp
+  };
+}
+
+function formatActivityDate(timestamp) {
+  return new Date(timestamp).toLocaleString([], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
+function renderActivityTimeline(ticket) {
+  const container = document.getElementById("activityTimeline");
+
+  const activities = [...(ticket.activity || [])]
+    .sort((a, b) => b.timestamp - a.timestamp);
+
+  if (!activities.length) {
+    container.innerHTML = `
+      <div class="activity-empty">
+        No previous activity was recorded for this ticket.
+        New updates will appear here.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = activities.map(item => `
+    <article class="activity-item">
+      <span class="activity-marker" aria-hidden="true"></span>
+
+      <div class="activity-content">
+        <div class="activity-heading">
+          <strong>${escapeHTML(item.action)}</strong>
+          <time datetime="${new Date(item.timestamp).toISOString()}">
+            ${escapeHTML(formatActivityDate(item.timestamp))}
+          </time>
+        </div>
+
+        <p>${escapeHTML(item.details)}</p>
+
+        <span class="activity-actor">
+          By ${escapeHTML(item.actor || "Support team")}
+        </span>
+      </div>
+    </article>
+  `).join("");
+}
+
+/* GENERAL UI FUNCTIONS */
 
 function statusClass(status) {
   return status === "Open"
@@ -68,15 +144,24 @@ function priorityClass(priority) {
 }
 
 function statusPill(status) {
-  return `<span class="status-pill ${statusClass(status)}">${escapeHTML(status)}</span>`;
+  return `
+    <span class="status-pill ${statusClass(status)}">
+      ${escapeHTML(status)}
+    </span>
+  `;
 }
 
 function priorityPill(priority) {
-  return `<span class="priority-pill ${priorityClass(priority)}">${escapeHTML(priority)}</span>`;
+  return `
+    <span class="priority-pill ${priorityClass(priority)}">
+      ${escapeHTML(priority)}
+    </span>
+  `;
 }
 
 function showToast(message) {
   const toast = document.getElementById("toast");
+
   toast.textContent = message;
   toast.classList.add("show");
 
@@ -120,15 +205,18 @@ function renderTicketRows(list, targetId, compact = false) {
         <span class="ticket-id">${escapeHTML(ticket.id)}</span>
         <span class="ticket-title">${escapeHTML(ticket.title)}</span>
       </td>
+
       <td>
         <div class="requester-cell">
           <span class="mini-avatar">${escapeHTML(initials(ticket.requester))}</span>
           ${escapeHTML(ticket.requester)}
         </div>
       </td>
+
       <td>${priorityPill(ticket.priority)}</td>
       <td>${statusPill(ticket.status)}</td>
       <td>${timeAgo(ticket.updatedAt)}</td>
+
       <td>
         <button class="row-action" data-action="details"
           data-id="${ticket.id}" aria-label="View ticket">•••</button>
@@ -140,16 +228,19 @@ function renderTicketRows(list, targetId, compact = false) {
         <span class="ticket-id">${escapeHTML(ticket.id)}</span>
         <span class="ticket-title">${escapeHTML(ticket.title)}</span>
       </td>
+
       <td>
         <div class="requester-cell">
           <span class="mini-avatar">${escapeHTML(initials(ticket.requester))}</span>
           ${escapeHTML(ticket.requester)}
         </div>
       </td>
+
       <td>${escapeHTML(ticket.category)}</td>
       <td>${priorityPill(ticket.priority)}</td>
       <td>${statusPill(ticket.status)}</td>
       <td>${timeAgo(ticket.updatedAt)}</td>
+
       <td>
         <button class="row-action" data-action="details"
           data-id="${ticket.id}" aria-label="View ticket">View ↗</button>
@@ -161,8 +252,8 @@ function renderTicketRows(list, targetId, compact = false) {
 function renderPriority() {
   const counts = ["High", "Medium", "Low"].map(priority => ({
     priority,
-    count: tickets.filter(t =>
-      t.priority === priority && t.status !== "Resolved"
+    count: tickets.filter(
+      t => t.priority === priority && t.status !== "Resolved"
     ).length
   }));
 
@@ -201,17 +292,13 @@ function getFilteredTickets() {
   const priority = document.getElementById("priorityFilter").value;
 
   return tickets.filter(t => {
-    const matchesQuery = !query || [
-      t.id,
-      t.title,
-      t.requester,
-      t.email,
-      t.category
-    ].some(v => String(v).toLowerCase().includes(query));
+    const matchesQuery = !query ||
+      [t.id, t.title, t.requester, t.email, t.category]
+        .some(v => String(v).toLowerCase().includes(query));
 
-    return matchesQuery
-      && (status === "All" || t.status === status)
-      && (priority === "All" || t.priority === priority);
+    return matchesQuery &&
+      (status === "All" || t.status === status) &&
+      (priority === "All" || t.priority === priority);
   }).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
@@ -252,9 +339,7 @@ function renderReports() {
   const priorityItems = ["High", "Medium", "Low"].map(p => [
     p,
     tickets.filter(t => t.priority === p).length,
-    p === "High" ? "#e88a82"
-      : p === "Medium" ? "#f1bd69"
-        : "#71b89a"
+    p === "High" ? "#e88a82" : p === "Medium" ? "#f1bd69" : "#71b89a"
   ]);
 
   const makeRows = items => items.map(([label, count, color]) => `
@@ -322,6 +407,8 @@ function setView(view) {
   render();
 }
 
+/* CREATE AND EDIT TICKET */
+
 function openCreateModal(ticket = null) {
   document.getElementById("ticketForm").reset();
 
@@ -344,8 +431,8 @@ function openCreateModal(ticket = null) {
 
     if (
       ticket.assignee &&
-      ![...assigneeSelect.options].some(option =>
-        option.value === ticket.assignee
+      ![...assigneeSelect.options].some(
+        option => option.value === ticket.assignee
       )
     ) {
       const option = document.createElement("option");
@@ -357,8 +444,7 @@ function openCreateModal(ticket = null) {
     assigneeSelect.value = ticket.assignee || "Unassigned";
 
     document.getElementById("ticketStatus").value = ticket.status;
-    document.getElementById("ticketDescription").value =
-      ticket.description;
+    document.getElementById("ticketDescription").value = ticket.description;
   } else {
     document.getElementById("ticketStatus").value = "Open";
   }
@@ -370,6 +456,8 @@ function openCreateModal(ticket = null) {
 function closeCreateModal() {
   document.getElementById("ticketModal").classList.add("hidden");
 }
+
+/* TICKET DETAILS */
 
 function openDetails(id) {
   const ticket = tickets.find(t => t.id === id);
@@ -393,27 +481,34 @@ function openDetails(id) {
       <span>REQUESTER</span>
       <strong>${escapeHTML(ticket.requester)}</strong>
     </div>
+
     <div class="fact">
       <span>EMAIL</span>
       <strong>${escapeHTML(ticket.email)}</strong>
     </div>
+
     <div class="fact">
       <span>PRIORITY</span>
-      <strong>${ticket.priority}</strong>
+      <strong>${escapeHTML(ticket.priority)}</strong>
     </div>
+
     <div class="fact">
       <span>STATUS</span>
-      <strong>${ticket.status}</strong>
+      <strong>${escapeHTML(ticket.status)}</strong>
     </div>
+
     <div class="fact">
       <span>ASSIGNED TO</span>
-      <strong>${escapeHTML(ticket.assignee)}</strong>
+      <strong>${escapeHTML(ticket.assignee || "Unassigned")}</strong>
     </div>
+
     <div class="fact">
       <span>LAST UPDATED</span>
       <strong>${timeAgo(ticket.updatedAt)}</strong>
     </div>
   `;
+
+  renderActivityTimeline(ticket);
 
   document.getElementById("resolveTicketBtn").textContent =
     ticket.status === "Resolved"
@@ -428,12 +523,15 @@ function closeDetails() {
 }
 
 function generateId() {
-  const highest = tickets.reduce((max, t) =>
-    Math.max(max, Number(t.id.split("-")[1]) || 1000), 1000
+  const highest = tickets.reduce(
+    (max, t) => Math.max(max, Number(t.id.split("-")[1]) || 1000),
+    1000
   );
 
   return `HD-${highest + 1}`;
 }
+
+/* SAVE TICKET AND RECORD ACTIVITY */
 
 function saveTicket(event) {
   event.preventDefault();
@@ -453,12 +551,53 @@ function saveTicket(event) {
     status: document.getElementById("ticketStatus").value,
     description: document.getElementById("ticketDescription").value.trim(),
     createdAt: existing?.createdAt || now,
-    updatedAt: now
+    updatedAt: now,
+    activity: existing ? [...(existing.activity || [])] : []
   };
 
   if (existing) {
-    tickets = tickets.map(t => t.id === editingId ? ticket : t);
+    const labels = {
+      title: "Ticket title",
+      requester: "Requester",
+      email: "Requester email",
+      category: "Category",
+      priority: "Priority",
+      assignee: "Assignee",
+      status: "Status",
+      description: "Description"
+    };
+
+    Object.keys(labels).forEach(field => {
+      if (existing[field] !== ticket[field]) {
+        const before = existing[field] ||
+          (field === "assignee" ? "Unassigned" : "Empty");
+
+        const after = ticket[field] ||
+          (field === "assignee" ? "Unassigned" : "Empty");
+
+        ticket.activity.push(
+          createActivity(
+            `${labels[field]} changed`,
+            `${before} → ${after}`,
+            now
+          )
+        );
+      }
+    });
+
+    tickets = tickets.map(t =>
+      t.id === editingId ? ticket : t
+    );
+
   } else {
+    ticket.activity.push(
+      createActivity(
+        "Ticket created",
+        `Ticket ${ticket.id} was created.`,
+        now
+      )
+    );
+
     tickets.unshift(ticket);
   }
 
@@ -473,6 +612,8 @@ function saveTicket(event) {
   );
 }
 
+/* DELETE TICKET */
+
 function deleteSelectedTicket() {
   if (!selectedTicketId) return;
 
@@ -485,15 +626,36 @@ function deleteSelectedTicket() {
   saveTickets();
   closeDetails();
   render();
+
   showToast("Ticket deleted.");
 }
+
+/* CHANGE STATUS AND RECORD ACTIVITY */
 
 function toggleResolved() {
   const ticket = tickets.find(t => t.id === selectedTicketId);
   if (!ticket) return;
 
-  ticket.status = ticket.status === "Resolved" ? "Open" : "Resolved";
+  const previousStatus = ticket.status;
+
+  ticket.status =
+    ticket.status === "Resolved"
+      ? "Open"
+      : "Resolved";
+
   ticket.updatedAt = Date.now();
+
+  if (!Array.isArray(ticket.activity)) {
+    ticket.activity = [];
+  }
+
+  ticket.activity.push(
+    createActivity(
+      "Status changed",
+      `${previousStatus} → ${ticket.status}`,
+      ticket.updatedAt
+    )
+  );
 
   saveTickets();
   closeDetails();
@@ -505,6 +667,8 @@ function toggleResolved() {
       : "Ticket reopened."
   );
 }
+
+/* EVENT LISTENERS */
 
 function bindEvents() {
   document.querySelectorAll(".nav-link").forEach(btn => {
@@ -547,14 +711,15 @@ function bindEvents() {
   document.getElementById("resolveTicketBtn")
     .addEventListener("click", toggleResolved);
 
-  document.getElementById("editTicketBtn").addEventListener("click", () => {
-    const ticket = tickets.find(t => t.id === selectedTicketId);
+  document.getElementById("editTicketBtn")
+    .addEventListener("click", () => {
+      const ticket = tickets.find(t => t.id === selectedTicketId);
 
-    if (ticket) {
-      closeDetails();
-      openCreateModal(ticket);
-    }
-  });
+      if (ticket) {
+        closeDetails();
+        openCreateModal(ticket);
+      }
+    });
 
   document.getElementById("ticketSearch")
     .addEventListener("input", renderAllTickets);
@@ -565,26 +730,28 @@ function bindEvents() {
   document.getElementById("priorityFilter")
     .addEventListener("change", renderAllTickets);
 
-  document.getElementById("resetFilters").addEventListener("click", () => {
-    document.getElementById("ticketSearch").value = "";
-    document.getElementById("statusFilter").value = "All";
-    document.getElementById("priorityFilter").value = "All";
+  document.getElementById("resetFilters")
+    .addEventListener("click", () => {
+      document.getElementById("ticketSearch").value = "";
+      document.getElementById("statusFilter").value = "All";
+      document.getElementById("priorityFilter").value = "All";
 
-    renderAllTickets();
-  });
-
-  document.getElementById("overviewTabs").addEventListener("click", event => {
-    const btn = event.target.closest("[data-status]");
-    if (!btn) return;
-
-    overviewStatus = btn.dataset.status;
-
-    document.querySelectorAll(".filter-tab").forEach(tab => {
-      tab.classList.toggle("active", tab === btn);
+      renderAllTickets();
     });
 
-    renderOverview();
-  });
+  document.getElementById("overviewTabs")
+    .addEventListener("click", event => {
+      const btn = event.target.closest("[data-status]");
+      if (!btn) return;
+
+      overviewStatus = btn.dataset.status;
+
+      document.querySelectorAll(".filter-tab").forEach(tab => {
+        tab.classList.toggle("active", tab === btn);
+      });
+
+      renderOverview();
+    });
 
   document.body.addEventListener("click", event => {
     const action = event.target.closest("[data-action='details']");
@@ -594,24 +761,28 @@ function bindEvents() {
     }
   });
 
-  document.getElementById("globalSearch").addEventListener("input", event => {
-    document.getElementById("ticketSearch").value = event.target.value;
+  document.getElementById("globalSearch")
+    .addEventListener("input", event => {
+      document.getElementById("ticketSearch").value = event.target.value;
 
-    setView("tickets");
-    renderAllTickets();
-  });
+      setView("tickets");
+      renderAllTickets();
+    });
 
-  document.getElementById("mobileMenu").addEventListener("click", () => {
-    document.getElementById("sidebar").classList.toggle("open");
-  });
+  document.getElementById("mobileMenu")
+    .addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+    });
 
-  document.getElementById("helpCentreBtn").addEventListener("click", () => {
-    showToast("Help centre content can be connected here.");
-  });
+  document.getElementById("helpCentreBtn")
+    .addEventListener("click", () => {
+      showToast("Help centre content can be connected here.");
+    });
 
-  document.getElementById("notificationBtn").addEventListener("click", () => {
-    showToast("You're all caught up on notifications.");
-  });
+  document.getElementById("notificationBtn")
+    .addEventListener("click", () => {
+      showToast("You're all caught up on notifications.");
+    });
 
   [
     document.getElementById("ticketModal"),

@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -200,6 +199,13 @@
       <div class="detail-body">
         <div class="detail-description"><span class="detail-label">DESCRIPTION</span><p id="detailDescription"></p></div>
         <div class="detail-facts" id="detailFacts"></div>
+        <section class="activity-section" aria-labelledby="activityTitle">
+          <div class="activity-section-heading">
+            <div><h3 id="activityTitle">Activity timeline</h3><p>A history of updates made to this ticket.</p></div>
+            <span class="activity-count-label">HISTORY</span>
+          </div>
+          <div class="activity-timeline" id="activityTimeline" aria-live="polite"></div>
+        </section>
       </div>
       <div class="detail-actions"><button class="secondary-button" id="deleteTicketBtn">Delete ticket</button><div><button class="secondary-button" id="editTicketBtn">Edit details</button><button class="primary-button" id="resolveTicketBtn">Mark resolved ✓</button></div></div>
     </section>
