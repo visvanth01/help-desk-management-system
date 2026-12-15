@@ -1,51 +1,1142 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b2d">
-<title>Northstar — Service Desk</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css"><script src="./script.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b2d">
+
+    <title>Northstar — Service Desk</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Project CSS and JavaScript -->
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js" defer></script>
 </head>
+
 <body>
-<div class="app-shell">
-<aside class="sidebar" id="sidebar">
-  <a class="brand" href="#" aria-label="Northstar home"><span class="brand-symbol">N</span><span>northstar<span class="brand-sub">SERVICE DESK</span></span></a>
-  <div class="workspace-switch"><span class="workspace-dot"></span><span><b>Acme workspace</b><small>Professional plan</small></span><span class="chevron">⌄</span></div>
-  <div class="nav-label">WORKSPACE</div>
-  <nav class="nav-menu">
-    <button class="nav-link active" data-view="overview"><span class="nav-ico">◫</span>Overview</button>
-    <button class="nav-link" data-view="tickets"><span class="nav-ico">▤</span>Ticket inbox<span class="nav-count" id="navTicketCount">0</span></button>
-    <button class="nav-link" data-view="board"><span class="nav-ico">▦</span>Workflow board</button>
-    <button class="nav-link" data-view="reports"><span class="nav-ico">▥</span>Analytics</button>
-  </nav>
-  <div class="nav-label">YOUR WORK</div>
-  <nav class="nav-menu">
-    <button class="nav-link" data-view="mywork"><span class="nav-ico">◉</span>Assigned to me</button>
-    <button class="nav-link" data-view="unassigned"><span class="nav-ico">◎</span>Unassigned</button>
-  </nav>
-  <div class="sidebar-bottom"><div class="sidebar-tip"><span>✦</span><b>Make support feel effortless.</b><p>Keep every request moving with clear ownership and timely updates.</p></div><div class="profile-row"><div class="avatar avatar-me">VS</div><span><b>Visvanth Sukumar</b><small>Workspace admin</small></span><button class="more-button" aria-label="Profile menu">···</button></div></div>
-</aside>
-<main class="main-content">
-<header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Workspace <span>/</span> <b id="breadcrumbCurrent">Overview</b></div><div class="topbar-actions"><label class="global-search"><span>⌕</span><input id="globalSearch" placeholder="Search tickets, people..." type="search"><kbd>⌘ K</kbd></label><button class="icon-button" id="notificationBtn" aria-label="Notifications">♧<i id="notificationDot"></i></button><div class="top-avatar">VS</div></div></header>
-<div class="page-wrap">
-<section class="page-heading"><div><div class="eyebrow" id="todayLabel">SERVICE OPERATIONS</div><h1 id="pageTitle">Good morning, Visvanth <span>✦</span></h1><p id="pageSubtitle">Here’s the pulse of your support operation.</p></div><button class="primary-button" id="newTicketBtn">＋ Create ticket</button></section>
-<section class="stats-grid" id="statsGrid">
- <article class="stat-card"><div class="stat-top"><span>Total requests</span><span class="stat-icon indigo">▤</span></div><strong id="totalStat">0</strong><small>Across your workspace</small></article>
- <article class="stat-card"><div class="stat-top"><span>Needs attention</span><span class="stat-icon amber">◷</span></div><strong id="openStat">0</strong><small>New and awaiting action</small></article>
- <article class="stat-card"><div class="stat-top"><span>In progress</span><span class="stat-icon violet">↗</span></div><strong id="progressStat">0</strong><small>Currently being handled</small></article>
- <article class="stat-card"><div class="stat-top"><span>Resolved</span><span class="stat-icon mint">✓</span></div><strong id="resolvedStat">0</strong><small>Successfully completed</small></article>
-</section>
-<section class="overview-grid" id="overviewPanels">
- <article class="panel recent-panel"><div class="panel-heading"><div><h2>Recent requests</h2><p>Latest activity from across your queue.</p></div><button class="text-link" id="viewAllBtn">View inbox <span>→</span></button></div><div class="table-wrap"><table><thead><tr><th>REQUEST</th><th>REQUESTER</th><th>PRIORITY</th><th>STATUS</th><th>UPDATED</th></tr></thead><tbody id="overviewTableBody"></tbody></table></div><div class="empty-state hidden" id="overviewEmpty"><div class="empty-icon">▤</div><b>Your queue is clear</b><p>Create a ticket to start tracking support requests.</p><button class="secondary-button" id="emptyCreate">Create first ticket</button></div></article>
- <aside class="overview-side"><article class="panel attention-panel"><div class="panel-heading"><div><h2>Queue health</h2><p>Open requests by priority.</p></div><span class="live-label"><i></i> LIVE</span></div><div id="priorityList" class="priority-list"></div><div class="panel-footnote">Resolved tickets are excluded from this view.</div></article><article class="panel focus-panel"><div class="panel-heading"><div><h2>Focus today</h2><p>What needs your attention.</p></div></div><div class="focus-metric"><span class="focus-icon coral">!</span><span><b id="overdueCount">0 overdue</b><small>Past their target resolution time</small></span></div><div class="focus-metric"><span class="focus-icon blue">↗</span><span><b id="unassignedCount">0 unassigned</b><small>Waiting for an owner</small></span></div><button class="subtle-link" id="focusUnassigned">Review unassigned requests →</button></article></aside>
-</section>
-<section class="panel full-panel hidden" id="ticketsView"><div class="panel-heading"><div><h2 id="ticketsHeading">All tickets</h2><p>Search, filter and manage every support request.</p></div><button class="primary-button compact" id="newTicketBtn2">＋ New ticket</button></div><div class="list-controls"><label class="list-search"><span>⌕</span><input id="ticketSearch" type="search" placeholder="Search ID, subject, requester or email..."></label><select id="statusFilter"><option value="All">All statuses</option><option>Open</option><option>In Progress</option><option>Waiting for Response</option><option>Resolved</option><option>Closed</option></select><select id="priorityFilter"><option value="All">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option></select><select id="assigneeFilter"><option value="All">All assignees</option><option value="Unassigned">Unassigned</option><option>Visvanth Sukumar</option><option>Alex Morgan</option><option>Priya Nair</option><option>Jordan Lee</option></select><button class="secondary-button" id="resetFilters">Reset</button></div><div class="table-wrap"><table class="all-tickets-table"><thead><tr><th>REQUEST</th><th>REQUESTER</th><th>CATEGORY</th><th>ASSIGNEE</th><th>PRIORITY</th><th>STATUS</th><th>SLA</th></tr></thead><tbody id="allTicketsBody"></tbody></table></div><div class="empty-state hidden" id="ticketsEmpty"><div class="empty-icon">⌕</div><b>No matching requests</b><p>Try changing your search or filters.</p></div><div class="table-footer"><span id="ticketCountLabel">Showing 0 tickets</span></div></section>
-<section class="board-view hidden" id="boardView"><div class="board-intro"><div><h2>Workflow board</h2><p>Move requests through each stage. Drag a card or use its status menu.</p></div><span class="board-hint">DRAG & DROP ENABLED</span></div><div class="kanban-board" id="kanbanBoard"></div></section>
-<section class="panel full-panel hidden" id="reportsView"><div class="panel-heading"><div><h2>Service analytics</h2><p>A live view of ticket volume, workload and service quality.</p></div><span class="report-period">All time · Local data</span></div><div class="report-grid"><article class="report-card"><span>Resolution rate</span><strong id="resolutionRate">0%</strong><div class="progress-track"><div class="progress-fill" id="resolutionBar"></div></div><small>Resolved and closed requests</small></article><article class="report-card"><span>Urgent + high priority</span><strong id="highPriorityCount">0</strong><small>Requests needing faster attention</small></article><article class="report-card"><span>Active workload</span><strong id="activeWorkload">0</strong><small>Open, assigned and waiting requests</small></article></div><div class="report-bottom"><div><h3>Status distribution</h3><div id="statusBreakdown" class="breakdown-list"></div></div><div><h3>Priority distribution</h3><div id="priorityBreakdown" class="breakdown-list"></div></div></div></section>
-<footer class="page-footer"><span>Northstar Service Desk <b>·</b> Frontend workspace</span><span>Data is stored in this browser</span></footer>
-</div></main></div>
-<div class="modal-backdrop hidden" id="ticketModal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><div class="eyebrow">REQUEST INTAKE</div><h2 id="modalTitle">Create a ticket</h2><p>Capture the issue and route it to the right person.</p></div><button class="close-button" id="closeModal">×</button></div><form id="ticketForm"><input type="hidden" id="editingId"><div class="form-section-title">Requester & issue</div><div class="form-grid"><label class="field full-field">Issue title <em>*</em><input id="ticketTitle" required maxlength="100" placeholder="What does the requester need help with?"></label><label class="field">Requester name <em>*</em><input id="requesterName" required placeholder="Full name"></label><label class="field">Email address <em>*</em><input id="requesterEmail" required type="email" placeholder="name@company.com"></label><label class="field">Category <em>*</em><select id="ticketCategory" required><option value="">Choose a category</option><option>Account & Access</option><option>Hardware</option><option>Software</option><option>Network</option><option>Billing</option><option>Security</option><option>Other</option></select></label><label class="field">Priority<select id="ticketPriority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select></label><label class="field">Assign to<select id="ticketAssignee"><option>Unassigned</option><option>Visvanth Sukumar</option><option>Alex Morgan</option><option>Priya Nair</option><option>Jordan Lee</option></select></label><label class="field">Initial status<select id="ticketStatus"><option>Open</option><option>In Progress</option><option>Waiting for Response</option></select></label><label class="field full-field">Issue description <em>*</em><textarea id="ticketDescription" required rows="4" placeholder="Describe what happened, what was expected, and any troubleshooting already attempted..."></textarea></label></div><div class="modal-footer"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button" id="saveTicketBtn">Create request →</button></div></form></section></div>
-<div class="modal-backdrop hidden" id="detailModal"><section class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail-top"><div><div class="eyebrow" id="detailId">REQUEST</div><h2 id="detailTitle">Ticket title</h2><p id="detailMeta"></p></div><button class="close-button" id="closeDetail">×</button></div><div class="detail-toolbar"><div id="detailStatus"></div><div id="detailPriority"></div><button class="secondary-button" id="editTicketBtn">Edit details</button></div><div class="detail-layout"><div class="detail-main"><div class="detail-tabs" id="detailTabs"><button class="detail-tab active" data-tab="conversation">Conversation</button><button class="detail-tab" data-tab="notes">Internal notes</button><button class="detail-tab" data-tab="activity">Activity</button><button class="detail-tab" data-tab="resolution">Resolution</button></div><section class="tab-panel" id="tabConversation"><div class="description-block"><span class="detail-label">ISSUE DESCRIPTION</span><p id="detailDescription"></p></div><div id="conversationList" class="conversation-list"></div><form id="replyForm" class="composer"><label for="replyText">Reply to requester</label><textarea id="replyText" rows="3" placeholder="Write an update for the requester..."></textarea><div class="composer-foot"><small>Visible in the requester conversation</small><button class="primary-button compact" type="submit">Send reply ↑</button></div></form></section><section class="tab-panel hidden" id="tabNotes"><div id="notesList" class="notes-list"></div><form id="noteForm" class="composer"><label for="noteText">Add an internal note</label><textarea id="noteText" rows="3" placeholder="Private note for the support team..."></textarea><div class="composer-foot"><small>Only visible to support agents</small><button class="primary-button compact" type="submit">Add note +</button></div></form></section><section class="tab-panel hidden" id="tabActivity"><div class="activity-timeline" id="activityTimeline"></div></section><section class="tab-panel hidden" id="tabResolution"><div id="resolutionContent"></div><form id="resolutionForm" class="resolution-form"><label class="field">Resolution category<select id="resolutionCategory"><option value="">Choose category</option><option>Fixed / repaired</option><option>Access restored</option><option>Guidance provided</option><option>Duplicate request</option><option>Unable to reproduce</option><option>Other</option></select></label><label class="field">Resolution summary<textarea id="resolutionText" rows="3" placeholder="What was done to resolve the issue?"></textarea></label><button class="primary-button compact" type="submit">Save resolution</button></form></section></div><aside class="detail-aside"><div class="aside-card"><h3>Request details</h3><div class="aside-fact"><small>REQUESTER</small><b id="factRequester">—</b><span id="factEmail">—</span></div><div class="aside-fact"><small>ASSIGNEE</small><select id="detailAssignee"><option>Unassigned</option><option>Visvanth Sukumar</option><option>Alex Morgan</option><option>Priya Nair</option><option>Jordan Lee</option></select></div><div class="aside-fact"><small>CATEGORY</small><b id="factCategory">—</b></div><div class="aside-fact"><small>SLA TARGET</small><b id="factSla">—</b><span id="factSlaState"></span></div><div class="aside-fact"><small>CREATED</small><b id="factCreated">—</b></div><div class="aside-fact"><small>ESCALATION</small><b id="factEscalation">Not escalated</b></div></div><div class="aside-actions"><button class="secondary-button" id="escalateBtn">↗ Escalate request</button><button class="secondary-button" id="closeTicketBtn">Close ticket</button><button class="danger-button" id="deleteTicketBtn">Delete ticket</button></div></aside></div><div class="detail-footer"><button class="secondary-button" id="reopenTicketBtn">Reopen</button><button class="primary-button" id="resolveTicketBtn">Mark resolved ✓</button></div></section></div>
-<div class="modal-backdrop hidden" id="escalationModal"><section class="modal small-modal" role="dialog" aria-modal="true"><div class="modal-header"><div><div class="eyebrow">ESCALATION</div><h2>Escalate this request</h2><p>Route complex issues to a higher support tier.</p></div><button class="close-button" id="closeEscalation">×</button></div><form id="escalationForm"><label class="field">Escalation level<select id="escalationLevel"><option>Level 2</option><option>Level 3</option></select></label><label class="field">Reason<textarea id="escalationReason" rows="3" required placeholder="Explain why this needs escalation..."></textarea></label><div class="modal-footer"><button type="button" class="secondary-button" id="cancelEscalation">Cancel</button><button class="primary-button" type="submit">Confirm escalation →</button></div></form></section></div>
-<div class="modal-backdrop hidden" id="notificationModal"><section class="modal small-modal"><div class="modal-header"><div><div class="eyebrow">ACTIVITY CENTRE</div><h2>Recent notifications</h2><p>Updates recorded in this browser session.</p></div><button class="close-button" id="closeNotifications">×</button></div><div id="notificationList" class="notification-list"></div></section></div>
-<div class="toast" id="toast" role="status"></div>
-</body></html>
+
+    <div class="app-shell">
+
+        <!-- =====================================
+             SIDEBAR
+        ====================================== -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <a class="brand" href="#" aria-label="Northstar home">
+                <span class="brand-symbol">N</span>
+                <span>
+                    northstar
+                    <span class="brand-sub">SERVICE DESK</span>
+                </span>
+            </a>
+
+            <div class="workspace-switch">
+                <span class="workspace-dot"></span>
+
+                <span>
+                    <b>Acme workspace</b>
+                    <small>Professional plan</small>
+                </span>
+
+                <span class="chevron">⌄</span>
+            </div>
+
+            <div class="nav-label">WORKSPACE</div>
+
+            <nav class="nav-menu">
+                <button class="nav-link active" data-view="overview">
+                    <span class="nav-ico">◫</span>
+                    Overview
+                </button>
+
+                <button class="nav-link" data-view="tickets">
+                    <span class="nav-ico">▤</span>
+                    Ticket inbox
+                    <span class="nav-count" id="navTicketCount">0</span>
+                </button>
+
+                <button class="nav-link" data-view="board">
+                    <span class="nav-ico">▦</span>
+                    Workflow board
+                </button>
+
+                <button class="nav-link" data-view="reports">
+                    <span class="nav-ico">▥</span>
+                    Analytics
+                </button>
+            </nav>
+
+            <div class="nav-label">YOUR WORK</div>
+
+            <nav class="nav-menu">
+                <button class="nav-link" data-view="mywork">
+                    <span class="nav-ico">◉</span>
+                    Assigned to me
+                </button>
+
+                <button class="nav-link" data-view="unassigned">
+                    <span class="nav-ico">◎</span>
+                    Unassigned
+                </button>
+            </nav>
+
+            <!-- Sidebar Bottom -->
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-tip">
+                    <span>✦</span>
+                    <b>Make support feel effortless.</b>
+
+                    <p>
+                        Keep every request moving with clear ownership
+                        and timely updates.
+                    </p>
+                </div>
+
+                <div class="profile-row">
+                    <div class="avatar avatar-me">VS</div>
+
+                    <span>
+                        <b>Visvanth Sukumar</b>
+                        <small>Workspace admin</small>
+                    </span>
+
+                    <button class="more-button" aria-label="Profile menu">
+                        ···
+                    </button>
+                </div>
+
+            </div>
+        </aside>
+
+
+        <!-- =====================================
+             MAIN CONTENT
+        ====================================== -->
+
+        <main class="main-content">
+
+            <!-- Top Navigation -->
+            <header class="topbar">
+
+                <button class="mobile-menu" id="mobileMenu">
+                    ☰
+                </button>
+
+                <div class="crumb">
+                    Workspace
+                    <span>/</span>
+                    <b id="breadcrumbCurrent">Overview</b>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <label class="global-search">
+                        <span>⌕</span>
+
+                        <input
+                            id="globalSearch"
+                            placeholder="Search tickets, people..."
+                            type="search"
+                        >
+
+                        <kbd>⌘ K</kbd>
+                    </label>
+
+                    <button
+                        class="icon-button"
+                        id="notificationBtn"
+                        aria-label="Notifications"
+                    >
+                        ♧
+                        <i id="notificationDot"></i>
+                    </button>
+
+                    <div class="top-avatar">VS</div>
+
+                </div>
+            </header>
+
+
+            <!-- =====================================
+                 PAGE CONTENT
+            ====================================== -->
+
+            <div class="page-wrap">
+
+                <!-- Page Heading -->
+                <section class="page-heading">
+
+                    <div>
+                        <div class="eyebrow" id="todayLabel">
+                            SERVICE OPERATIONS
+                        </div>
+
+                        <h1 id="pageTitle">
+                            Good morning, Visvanth <span>✦</span>
+                        </h1>
+
+                        <p id="pageSubtitle">
+                            Here’s the pulse of your support operation.
+                        </p>
+                    </div>
+
+                    <button class="primary-button" id="newTicketBtn">
+                        ＋ Create ticket
+                    </button>
+
+                </section>
+
+
+                <!-- =====================================
+                     DASHBOARD STATISTICS
+                ====================================== -->
+
+                <section class="stats-grid" id="statsGrid">
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span>Total requests</span>
+                            <span class="stat-icon indigo">▤</span>
+                        </div>
+
+                        <strong id="totalStat">0</strong>
+                        <small>Across your workspace</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span>Needs attention</span>
+                            <span class="stat-icon amber">◷</span>
+                        </div>
+
+                        <strong id="openStat">0</strong>
+                        <small>New and awaiting action</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span>In progress</span>
+                            <span class="stat-icon violet">↗</span>
+                        </div>
+
+                        <strong id="progressStat">0</strong>
+                        <small>Currently being handled</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span>Resolved</span>
+                            <span class="stat-icon mint">✓</span>
+                        </div>
+
+                        <strong id="resolvedStat">0</strong>
+                        <small>Successfully completed</small>
+                    </article>
+
+                </section>
+
+
+                <!-- =====================================
+                     OVERVIEW SECTION
+                ====================================== -->
+
+                <section class="overview-grid" id="overviewPanels">
+
+                    <!-- Recent Requests -->
+                    <article class="panel recent-panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+                                <h2>Recent requests</h2>
+                                <p>
+                                    Latest activity from across your queue.
+                                </p>
+                            </div>
+
+                            <button class="text-link" id="viewAllBtn">
+                                View inbox <span>→</span>
+                            </button>
+
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>REQUEST</th>
+                                        <th>REQUESTER</th>
+                                        <th>PRIORITY</th>
+                                        <th>STATUS</th>
+                                        <th>UPDATED</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="overviewTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="empty-state hidden" id="overviewEmpty">
+                            <div class="empty-icon">▤</div>
+
+                            <b>Your queue is clear</b>
+
+                            <p>
+                                Create a ticket to start tracking
+                                support requests.
+                            </p>
+
+                            <button class="secondary-button" id="emptyCreate">
+                                Create first ticket
+                            </button>
+                        </div>
+
+                    </article>
+
+
+                    <!-- Overview Side Panels -->
+                    <aside class="overview-side">
+
+                        <!-- Queue Health -->
+                        <article class="panel attention-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+                                    <h2>Queue health</h2>
+                                    <p>Open requests by priority.</p>
+                                </div>
+
+                                <span class="live-label">
+                                    <i></i> LIVE
+                                </span>
+
+                            </div>
+
+                            <div id="priorityList" class="priority-list"></div>
+
+                            <div class="panel-footnote">
+                                Resolved tickets are excluded from this view.
+                            </div>
+
+                        </article>
+
+
+                        <!-- Focus Today -->
+                        <article class="panel focus-panel">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Focus today</h2>
+                                    <p>What needs your attention.</p>
+                                </div>
+                            </div>
+
+                            <div class="focus-metric">
+                                <span class="focus-icon coral">!</span>
+
+                                <span>
+                                    <b id="overdueCount">0 overdue</b>
+                                    <small>
+                                        Past their target resolution time
+                                    </small>
+                                </span>
+                            </div>
+
+                            <div class="focus-metric">
+                                <span class="focus-icon blue">↗</span>
+
+                                <span>
+                                    <b id="unassignedCount">0 unassigned</b>
+                                    <small>Waiting for an owner</small>
+                                </span>
+                            </div>
+
+                            <button class="subtle-link" id="focusUnassigned">
+                                Review unassigned requests →
+                            </button>
+
+                        </article>
+
+                    </aside>
+                </section>
+
+
+                <!-- =====================================
+                     TICKET INBOX
+                ====================================== -->
+
+                <section class="panel full-panel hidden" id="ticketsView">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h2 id="ticketsHeading">All tickets</h2>
+                            <p>
+                                Search, filter and manage every support request.
+                            </p>
+                        </div>
+
+                        <button class="primary-button compact" id="newTicketBtn2">
+                            ＋ New ticket
+                        </button>
+
+                    </div>
+
+
+                    <!-- Ticket Filters -->
+                    <div class="list-controls">
+
+                        <label class="list-search">
+                            <span>⌕</span>
+
+                            <input
+                                id="ticketSearch"
+                                type="search"
+                                placeholder="Search ID, subject, requester or email..."
+                            >
+                        </label>
+
+                        <select id="statusFilter">
+                            <option value="All">All statuses</option>
+                            <option>Open</option>
+                            <option>In Progress</option>
+                            <option>Waiting for Response</option>
+                            <option>Resolved</option>
+                            <option>Closed</option>
+                        </select>
+
+                        <select id="priorityFilter">
+                            <option value="All">All priorities</option>
+                            <option>Urgent</option>
+                            <option>High</option>
+                            <option>Medium</option>
+                            <option>Low</option>
+                        </select>
+
+                        <select id="assigneeFilter">
+                            <option value="All">All assignees</option>
+                            <option value="Unassigned">Unassigned</option>
+                            <option>Visvanth Sukumar</option>
+                            <option>Alex Morgan</option>
+                            <option>Priya Nair</option>
+                            <option>Jordan Lee</option>
+                        </select>
+
+                        <button class="secondary-button" id="resetFilters">
+                            Reset
+                        </button>
+
+                    </div>
+
+
+                    <!-- Ticket Table -->
+                    <div class="table-wrap">
+
+                        <table class="all-tickets-table">
+
+                            <thead>
+                                <tr>
+                                    <th>REQUEST</th>
+                                    <th>REQUESTER</th>
+                                    <th>CATEGORY</th>
+                                    <th>ASSIGNEE</th>
+                                    <th>PRIORITY</th>
+                                    <th>STATUS</th>
+                                    <th>SLA</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="allTicketsBody"></tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <div class="empty-state hidden" id="ticketsEmpty">
+                        <div class="empty-icon">⌕</div>
+                        <b>No matching requests</b>
+                        <p>Try changing your search or filters.</p>
+                    </div>
+
+                    <div class="table-footer">
+                        <span id="ticketCountLabel">Showing 0 tickets</span>
+                    </div>
+
+                </section>
+
+
+                <!-- =====================================
+                     KANBAN WORKFLOW BOARD
+                ====================================== -->
+
+                <section class="board-view hidden" id="boardView">
+
+                    <div class="board-intro">
+
+                        <div>
+                            <h2>Workflow board</h2>
+                            <p>
+                                Move requests through each stage.
+                                Drag a card or use its status menu.
+                            </p>
+                        </div>
+
+                        <span class="board-hint">
+                            DRAG & DROP ENABLED
+                        </span>
+
+                    </div>
+
+                    <div class="kanban-board" id="kanbanBoard"></div>
+
+                </section>
+
+
+                <!-- =====================================
+                     ANALYTICS
+                ====================================== -->
+
+                <section class="panel full-panel hidden" id="reportsView">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h2>Service analytics</h2>
+                            <p>
+                                A live view of ticket volume, workload
+                                and service quality.
+                            </p>
+                        </div>
+
+                        <span class="report-period">
+                            All time · Local data
+                        </span>
+
+                    </div>
+
+
+                    <!-- Report Cards -->
+                    <div class="report-grid">
+
+                        <article class="report-card">
+                            <span>Resolution rate</span>
+                            <strong id="resolutionRate">0%</strong>
+
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill"
+                                    id="resolutionBar"
+                                ></div>
+                            </div>
+
+                            <small>Resolved and closed requests</small>
+                        </article>
+
+                        <article class="report-card">
+                            <span>Urgent + high priority</span>
+                            <strong id="highPriorityCount">0</strong>
+                            <small>Requests needing faster attention</small>
+                        </article>
+
+                        <article class="report-card">
+                            <span>Active workload</span>
+                            <strong id="activeWorkload">0</strong>
+                            <small>Open, assigned and waiting requests</small>
+                        </article>
+
+                    </div>
+
+
+                    <!-- Report Breakdown -->
+                    <div class="report-bottom">
+
+                        <div>
+                            <h3>Status distribution</h3>
+                            <div
+                                id="statusBreakdown"
+                                class="breakdown-list"
+                            ></div>
+                        </div>
+
+                        <div>
+                            <h3>Priority distribution</h3>
+                            <div
+                                id="priorityBreakdown"
+                                class="breakdown-list"
+                            ></div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =====================================
+                     FOOTER
+                ====================================== -->
+
+                <footer class="page-footer">
+                    <span>
+                        Northstar Service Desk <b>·</b> Frontend workspace
+                    </span>
+
+                    <span>Data is stored in this browser</span>
+                </footer>
+
+            </div>
+        </main>
+    </div>
+
+
+    <!-- =====================================
+         CREATE / EDIT TICKET MODAL
+    ====================================== -->
+
+    <div class="modal-backdrop hidden" id="ticketModal">
+
+        <section
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
+
+            <div class="modal-header">
+
+                <div>
+                    <div class="eyebrow">REQUEST INTAKE</div>
+                    <h2 id="modalTitle">Create a ticket</h2>
+                    <p>
+                        Capture the issue and route it to the right person.
+                    </p>
+                </div>
+
+                <button class="close-button" id="closeModal">×</button>
+
+            </div>
+
+
+            <form id="ticketForm">
+
+                <input type="hidden" id="editingId">
+
+                <div class="form-section-title">
+                    Requester & issue
+                </div>
+
+                <div class="form-grid">
+
+                    <label class="field full-field">
+                        Issue title <em>*</em>
+                        <input
+                            id="ticketTitle"
+                            required
+                            maxlength="100"
+                            placeholder="What does the requester need help with?"
+                        >
+                    </label>
+
+                    <label class="field">
+                        Requester name <em>*</em>
+                        <input
+                            id="requesterName"
+                            required
+                            placeholder="Full name"
+                        >
+                    </label>
+
+                    <label class="field">
+                        Email address <em>*</em>
+                        <input
+                            id="requesterEmail"
+                            required
+                            type="email"
+                            placeholder="name@company.com"
+                        >
+                    </label>
+
+                    <label class="field">
+                        Category <em>*</em>
+                        <select id="ticketCategory" required>
+                            <option value="">Choose a category</option>
+                            <option>Account & Access</option>
+                            <option>Hardware</option>
+                            <option>Software</option>
+                            <option>Network</option>
+                            <option>Billing</option>
+                            <option>Security</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        Priority
+                        <select id="ticketPriority">
+                            <option>Low</option>
+                            <option selected>Medium</option>
+                            <option>High</option>
+                            <option>Urgent</option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        Assign to
+                        <select id="ticketAssignee">
+                            <option>Unassigned</option>
+                            <option>Visvanth Sukumar</option>
+                            <option>Alex Morgan</option>
+                            <option>Priya Nair</option>
+                            <option>Jordan Lee</option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        Initial status
+                        <select id="ticketStatus">
+                            <option>Open</option>
+                            <option>In Progress</option>
+                            <option>Waiting for Response</option>
+                        </select>
+                    </label>
+
+                    <label class="field full-field">
+                        Issue description <em>*</em>
+                        <textarea
+                            id="ticketDescription"
+                            required
+                            rows="4"
+                            placeholder="Describe what happened, what was expected, and any troubleshooting already attempted..."
+                        ></textarea>
+                    </label>
+
+                </div>
+
+
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="cancelModal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                        id="saveTicketBtn"
+                    >
+                        Create request →
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+    </div>
+
+
+    <!-- =====================================
+         TICKET DETAIL MODAL
+    ====================================== -->
+
+    <div class="modal-backdrop hidden" id="detailModal">
+
+        <section
+            class="modal detail-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="detailTitle"
+        >
+
+            <div class="detail-top">
+
+                <div>
+                    <div class="eyebrow" id="detailId">REQUEST</div>
+                    <h2 id="detailTitle">Ticket title</h2>
+                    <p id="detailMeta"></p>
+                </div>
+
+                <button class="close-button" id="closeDetail">×</button>
+
+            </div>
+
+
+            <!-- Ticket Toolbar -->
+            <div class="detail-toolbar">
+                <div id="detailStatus"></div>
+                <div id="detailPriority"></div>
+
+                <button class="secondary-button" id="editTicketBtn">
+                    Edit details
+                </button>
+            </div>
+
+
+            <div class="detail-layout">
+
+                <div class="detail-main">
+
+                    <!-- Detail Tabs -->
+                    <div class="detail-tabs" id="detailTabs">
+
+                        <button class="detail-tab active" data-tab="conversation">
+                            Conversation
+                        </button>
+
+                        <button class="detail-tab" data-tab="notes">
+                            Internal notes
+                        </button>
+
+                        <button class="detail-tab" data-tab="activity">
+                            Activity
+                        </button>
+
+                        <button class="detail-tab" data-tab="resolution">
+                            Resolution
+                        </button>
+
+                    </div>
+
+
+                    <!-- Conversation Tab -->
+                    <section class="tab-panel" id="tabConversation">
+
+                        <div class="description-block">
+                            <span class="detail-label">
+                                ISSUE DESCRIPTION
+                            </span>
+
+                            <p id="detailDescription"></p>
+                        </div>
+
+                        <div
+                            id="conversationList"
+                            class="conversation-list"
+                        ></div>
+
+                        <form id="replyForm" class="composer">
+
+                            <label for="replyText">
+                                Reply to requester
+                            </label>
+
+                            <textarea
+                                id="replyText"
+                                rows="3"
+                                placeholder="Write an update for the requester..."
+                            ></textarea>
+
+                            <div class="composer-foot">
+                                <small>
+                                    Visible in the requester conversation
+                                </small>
+
+                                <button
+                                    class="primary-button compact"
+                                    type="submit"
+                                >
+                                    Send reply ↑
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </section>
+
+
+                    <!-- Internal Notes Tab -->
+                    <section class="tab-panel hidden" id="tabNotes">
+
+                        <div id="notesList" class="notes-list"></div>
+
+                        <form id="noteForm" class="composer">
+
+                            <label for="noteText">
+                                Add an internal note
+                            </label>
+
+                            <textarea
+                                id="noteText"
+                                rows="3"
+                                placeholder="Private note for the support team..."
+                            ></textarea>
+
+                            <div class="composer-foot">
+                                <small>
+                                    Only visible to support agents
+                                </small>
+
+                                <button
+                                    class="primary-button compact"
+                                    type="submit"
+                                >
+                                    Add note +
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </section>
+
+
+                    <!-- Activity Tab -->
+                    <section class="tab-panel hidden" id="tabActivity">
+                        <div
+                            class="activity-timeline"
+                            id="activityTimeline"
+                        ></div>
+                    </section>
+
+
+                    <!-- Resolution Tab -->
+                    <section class="tab-panel hidden" id="tabResolution">
+
+                        <div id="resolutionContent"></div>
+
+                        <form id="resolutionForm" class="resolution-form">
+
+                            <label class="field">
+                                Resolution category
+
+                                <select id="resolutionCategory">
+                                    <option value="">Choose category</option>
+                                    <option>Fixed / repaired</option>
+                                    <option>Access restored</option>
+                                    <option>Guidance provided</option>
+                                    <option>Duplicate request</option>
+                                    <option>Unable to reproduce</option>
+                                    <option>Other</option>
+                                </select>
+                            </label>
+
+                            <label class="field">
+                                Resolution summary
+
+                                <textarea
+                                    id="resolutionText"
+                                    rows="3"
+                                    placeholder="What was done to resolve the issue?"
+                                ></textarea>
+                            </label>
+
+                            <button
+                                class="primary-button compact"
+                                type="submit"
+                            >
+                                Save resolution
+                            </button>
+
+                        </form>
+
+                    </section>
+
+                </div>
+
+
+                <!-- Ticket Details Sidebar -->
+                <aside class="detail-aside">
+
+                    <div class="aside-card">
+
+                        <h3>Request details</h3>
+
+                        <div class="aside-fact">
+                            <small>REQUESTER</small>
+                            <b id="factRequester">—</b>
+                            <span id="factEmail">—</span>
+                        </div>
+
+                        <div class="aside-fact">
+                            <small>ASSIGNEE</small>
+
+                            <select id="detailAssignee">
+                                <option>Unassigned</option>
+                                <option>Visvanth Sukumar</option>
+                                <option>Alex Morgan</option>
+                                <option>Priya Nair</option>
+                                <option>Jordan Lee</option>
+                            </select>
+                        </div>
+
+                        <div class="aside-fact">
+                            <small>CATEGORY</small>
+                            <b id="factCategory">—</b>
+                        </div>
+
+                        <div class="aside-fact">
+                            <small>SLA TARGET</small>
+                            <b id="factSla">—</b>
+                            <span id="factSlaState"></span>
+                        </div>
+
+                        <div class="aside-fact">
+                            <small>CREATED</small>
+                            <b id="factCreated">—</b>
+                        </div>
+
+                        <div class="aside-fact">
+                            <small>ESCALATION</small>
+                            <b id="factEscalation">Not escalated</b>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Ticket Actions -->
+                    <div class="aside-actions">
+
+                        <button class="secondary-button" id="escalateBtn">
+                            ↗ Escalate request
+                        </button>
+
+                        <button class="secondary-button" id="closeTicketBtn">
+                            Close ticket
+                        </button>
+
+                        <button class="danger-button" id="deleteTicketBtn">
+                            Delete ticket
+                        </button>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+
+            <!-- Detail Footer -->
+            <div class="detail-footer">
+
+                <button class="secondary-button" id="reopenTicketBtn">
+                    Reopen
+                </button>
+
+                <button class="primary-button" id="resolveTicketBtn">
+                    Mark resolved ✓
+                </button>
+
+            </div>
+
+        </section>
+    </div>
+
+
+    <!-- =====================================
+         ESCALATION MODAL
+    ====================================== -->
+
+    <div class="modal-backdrop hidden" id="escalationModal">
+
+        <section class="modal small-modal">
+
+            <div class="modal-header">
+
+                <div>
+                    <div class="eyebrow">ESCALATION</div>
+                    <h2>Escalate this request</h2>
+                    <p>
+                        Route complex issues to a higher support tier.
+                    </p>
+                </div>
+
+                <button class="close-button" id="closeEscalation">
+                    ×
+                </button>
+
+            </div>
+
+
+            <form id="escalationForm">
+
+                <label class="field">
+                    Escalation level
+
+                    <select id="escalationLevel">
+                        <option>Level 2</option>
+                        <option>Level 3</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    Reason
+
+                    <textarea
+                        id="escalationReason"
+                        rows="3"
+                        required
+                        placeholder="Explain why this needs escalation..."
+                    ></textarea>
+                </label>
+
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="cancelEscalation"
+                    >
+                        Cancel
+                    </button>
+
+                    <button class="primary-button" type="submit">
+                        Confirm escalation →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+    </div>
+
+
+    <!-- =====================================
+         NOTIFICATIONS MODAL
+    ====================================== -->
+
+    <div class="modal-backdrop hidden" id="notificationModal">
+
+        <section class="modal small-modal">
+
+            <div class="modal-header">
+
+                <div>
+                    <div class="eyebrow">ACTIVITY CENTRE</div>
+                    <h2>Recent notifications</h2>
+                    <p>
+                        Updates recorded in this browser session.
+                    </p>
+                </div>
+
+                <button class="close-button" id="closeNotifications">
+                    ×
+                </button>
+
+            </div>
+
+            <div id="notificationList" class="notification-list"></div>
+
+        </section>
+    </div>
+
+
+    <!-- Toast Notifications -->
+    <div class="toast" id="toast" role="status"></div>
+
+</body>
+</html>
